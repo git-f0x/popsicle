@@ -103,7 +103,7 @@ impl<P: Progress> Target<P> {
                 file.read_exact_at(&mut buf[..len], offset)?;
                 anyhow::ensure!(
                     expected[..want] == buf[..want],
-                    "mismatch between source and copy"
+                    "Validation failed: mismatch between source and copy"
                 );
                 Ok(())
             })?;

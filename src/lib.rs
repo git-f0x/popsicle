@@ -126,14 +126,14 @@ pub fn disks_from_args<D: Iterator<Item = Box<Path>>>(
 
                     Command::new("umount").arg(&mount.spec).status().map_result().map_err(
                         |why| DiskError::UnmountCommand {
-                            path: PathBuf::from(mount.spec.clone()).into_boxed_path(),
+                            path: PathBuf::from(&mount.spec).into_boxed_path(),
                             why,
                         },
                     )?;
                 } else {
                     return Err(DiskError::AlreadyMounted {
-                        arg: disk_arg.clone(),
-                        source_: PathBuf::from(mount.spec.clone()).into_boxed_path(),
+                        arg: disk_arg,
+                        source_: PathBuf::from(&mount.spec).into_boxed_path(),
                         dest: mount.file.clone().into_boxed_path(),
                     });
                 }
@@ -145,7 +145,7 @@ pub fn disks_from_args<D: Iterator<Item = Box<Path>>>(
             .map_err(|why| DiskError::Metadata { arg: disk_arg.clone(), why })?;
 
         if !metadata.file_type().is_block_device() {
-            return Err(DiskError::NotABlock { arg: disk_arg.clone() });
+            return Err(DiskError::NotABlock { arg: disk_arg });
         }
 
         let disk = OpenOptions::new()
@@ -153,7 +153,7 @@ pub fn disks_from_args<D: Iterator<Item = Box<Path>>>(
             .write(true)
             .custom_flags(libc::O_DIRECT)
             .open(&canonical_path)
-            .map_err(|why| DiskError::Open { disk: disk_arg.clone(), why })?;
+            .map_err(|why| DiskError::Open { disk: disk_arg, why })?;
 
         disks.push((canonical_path.into_boxed_path(), disk));
     }
